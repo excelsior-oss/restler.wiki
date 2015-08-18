@@ -1,8 +1,8 @@
 # Restler ToDo
-In this tutorial we are going to develop a simple server for todo list management and console client for it using *Restler*.
+In this tutorial, we will create a simple RESTful Web serivce for todo list management, and a [*Restler*](http://restler.org)-based console client for that service.
 
 ## Architecture
-The application consists of 3 parts: API, server and client. The server will implement API, and the client will depend on it.
+The project consists of 3 parts: API, server and client. The server will implement the API, and the client will depend on it.
 
 ![Restler ToDo Architecture](https://cloud.githubusercontent.com/assets/1336130/9005632/26b1bbdc-3799-11e5-8b4c-aacee3ababf6.png)
 
@@ -12,10 +12,8 @@ The application consists of 3 parts: API, server and client. The server will imp
 
 *Restler Todo Project Structure*
 
-Let's consider each of the following parts in detail.
-
 ### Build
-The root build file contains only the subprojects section that adds *java* plugin, maven repositories and set the source and the target versions to Java 1.8.
+The root build file contains only a `subprojects` section that adds the *java* plugin, maven repositories and sets the source and target versions to Java 1.8.
 ```gradle
 subprojects {
 
@@ -30,9 +28,12 @@ subprojects {
 	targetCompatibility = 1.8
 }
 ```
+
+Let's now consider each of the three project parts in detail.
+
 ## API
 ### Code
-The API consists of two classes: `Todo` and `Todos`. `Todo` is a simple DTO that is transfered between the client and the server, `Todos` describes the operations provided by the server.
+The API consists of two classes: `Todo` and `Todos`. `Todo` is a simple DTO that is transferred between a client and a server, `Todos` describes operations provided by a server.
 ```java
 public class Todo implements Serializable {
 
@@ -73,9 +74,9 @@ public class Todo implements Serializable {
 }
 ```
 
-`Todo` class doesn't stand out in any way, except that it's immutable, and getters are dropped out in favor of public fields because any logic requiring getter may be placed in the constructor.
+The `Todo` class doesn't stand out in any way, except that it is immutable, and getters are dropped out in favor of public fields, because any logic requiring a getter may be placed in the constructor.
 
-Constructor parameter names duplication in annotations may be avoided with the help of *Jackson Paranamer* module, but it is [not supported yet](https://github.com/excelsior-oss/restler/issues/36)
+**Note:** Constructor parameter names duplication in annotations may be avoided with the help of the *Jackson Paranamer* module, but it is [not supported yet](https://github.com/excelsior-oss/restler/issues/36)
 
 ```java
 @RestController("todo")
@@ -99,16 +100,16 @@ public interface Todos {
 }
 ```
 
-`Todos` is an interface that will be implemented into the server module. But that class does not specify Java interface only, but also REST interface. Specifically, it describes which HTTP request may be executed on Todo resource. For *Restler* that solution is of particular importance because the client doesn’t depend on the server implementation, it depends only on its interface.
+`Todos` is an interface that will be implemented by the server module. But that class specifies not only a Java interface, but also a REST interface. Specifically, it describes which HTTP requests may be executed on a `Todo` resource. For *Restler*, this solution is of particular importance. because a client doesn’t depend on the server implementation, it only depends on its interface.
 
-But, as everything in the software world, that solution has a flaw:  interface method parameters are not writen in Java class files by default. That parameter names can’t be retrieved in runtime. There are two ways to avoid that limitation:
-  1. Define parameter names in the annotation (i.e. `@PathVariable("id")`)
-  2. Add javac `"-parameters"` flag to enforce the writiting of the interface parametes into the class-files.
+But, as everything in the software world, this solution has a flaw: names of interface method parameters are not present in Java class files by default. That means that parameter names cannot be retrieved at run time. There are two ways to avoid that limitation:
+  1. Define parameter names in annotations (e.g. `@PathVariable("id")`)
+  2. Add the `"-parameters"` flag to javac arguments to enforce writing of interface parameter names into class files.
 
-In this tutorial we chose the second way.
+In this tutorial we picked the second option.
 
 ### Build
-In API's build-file required dependencies and flag `-parameters` (see **Code** section) are added.
+In the API build file, we add the required dependencies and the compiler flag `-parameters` (see the **Code** section above).
 ```gradle
 dependencies {
 	compile 'org.springframework:spring-webmvc:4.1.7.RELEASE',
@@ -122,7 +123,7 @@ dependencies {
 
 ## Server
 ### Code
-The server will be based on *Spring Boot*, so it will be defined  only in two classes:
+The server will be based on *Spring Boot*, so it can be defined in just two classes:
 ```java
 @SpringBootApplication
 @Configuration
@@ -174,10 +175,10 @@ public class TodosController implements Todos {
 }
 ```
 
-`Starter` class is the configuration and the server entry point at the same time. `TodosController` is a trivial server implementaion that uses in-memory map to store todos.
+The `Starter` class is the configuration and the server entry point at the same time. `TodosController` is a trivial server implementation that uses an in-memory map to store todos.
 
 ### Build
-Required dependencies are specified In the server build file and *application* plugin is applied, so that the server can be packed and run as an application.
+The required dependencies are specified in the server build file, and the *application* plugin is applied, so that the server can be packaged and run as an application.
 ```gradle
 
 apply plugin: 'application'
@@ -191,9 +192,71 @@ dependencies {
 ```
 
 ## Client
+
 ### Code
 
-The client is introduced only in one class:
+#### Manual interface implementation 
+Without *Restler*, we would have to implement the `Todos` interface manually, as in the following class:
+
+```java
+
+package org.restler.todo.client;
+
+import org.restler.todo.Todo;
+import org.restler.todo.Todos;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.RequestEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.client.RestTemplate;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+
+public class ManualTodosImpl implements Todos {
+
+	private static final String baseUrl = "http://localhost:8080/";
+	private RestTemplate restTemplate = new RestTemplate();
+
+	@Override
+	public Todo create(Todo todo) {
+    	return restTemplate.postForObject(baseUrl, todo, Todo.class);
+	}
+
+	@Override
+	public Todo update(String id, @RequestBody Todo todo) {
+    	try {
+        	return restTemplate.exchange(new RequestEntity<>(todo, null, HttpMethod.PUT, new URI(baseUrl + "/" + id)), Todo.class).getBody();
+    	} catch (URISyntaxException e) {
+        	throw new RuntimeException("Unexpected exception", e);
+    	}
+	}
+
+	@Override
+	public Todo delete(@PathVariable String id) {
+    	try {
+        	return restTemplate.exchange(new RequestEntity<>(null, null, HttpMethod.DELETE, new URI(baseUrl + "/" + id)), Todo.class).getBody();
+    	} catch (URISyntaxException e) {
+        	throw new RuntimeException("Unexpected exception", e);
+    	}
+	}
+
+	@Override
+	public Todo get(@PathVariable String id) {
+    	return restTemplate.getForObject(baseUrl + "/" + id, Todo.class);
+	}
+
+	@Override
+	public Todo[] list() {
+    	return restTemplate.getForObject(baseUrl, Todo[].class);
+	}
+
+}
+```
+
+#### Automatic interface implementation using Restler
+
+With *Restler*, the entire client consists of just one class:
 ```java
 public class TodoClient {
 
@@ -276,17 +339,17 @@ public class TodoClient {
 }
 ```
 
-Only 3 lines are of interest for us:
+The following three lines in the `run()` method are of interest to us:
 ```java
 ServiceBuilder builder = new ServiceBuilder("http://localhost:8080");
 Service todosService = builder.build();
 todos = todosService.produceClient(Todos.class);
 ```
 
-In these lines we create instance of class that implements `Todos` interface that we will use later to perform todos list operations.
+In these lines we create an instance of a class that implements the `Todos` interface that we can use later to perform todos list operations.
 
 ### Build
-In the client build file required dependencies are specified and *application* plugin is applied, so thet the server can be packed and run as application.
+In the client build file, the required dependencies are specified and the *application* plugin is applied, so thet the client can be packaged and run as application.
 ```gradle
 apply plugin: 'application'
 
@@ -298,8 +361,8 @@ dependencies {
 }
 ```
 
-## Run the app
-At first we need to build the project:
+## Running the app
+First, we need to build the project:
 ```bash
 ./gradlew build
 ```
@@ -309,67 +372,8 @@ Then we need to start the server:
 ./gradlew :server:run
 ```
 
-Running of the client is a little bit complicated because when *Gradle* starts application there is no console presented, and we should run it manually. But thanks to *application* plugin we only need to unzip the created archive and run a script:
+Running the client is a little bit more complicated, because when *Gradle* starts an application, there is no console present, and we should run it manually. But thanks to the *application* plugin we only need to unzip the created archive and run a script:
 ```bash
 unzip client/build/distributions/client-0.1.0-SNAPSHOT.zip
 client-0.1.0-SNAPSHOT/bin/client
-```
-
-## Manual implementation of Todos interface
-Without *Restler* we need to implement `Todos` interface manually with the following class:
-
-```java
-
-package org.restler.todo.client;
-
-import org.restler.todo.Todo;
-import org.restler.todo.Todos;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.RequestEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.client.RestTemplate;
-
-import java.net.URI;
-import java.net.URISyntaxException;
-
-public class ManualTodosImpl implements Todos {
-
-	private static final String baseUrl = "http://localhost:8080/";
-	private RestTemplate restTemplate = new RestTemplate();
-
-	@Override
-	public Todo create(Todo todo) {
-    	return restTemplate.postForObject(baseUrl, todo, Todo.class);
-	}
-
-	@Override
-	public Todo update(String id, @RequestBody Todo todo) {
-    	try {
-        	return restTemplate.exchange(new RequestEntity<>(todo, null, HttpMethod.PUT, new URI(baseUrl + "/" + id)), Todo.class).getBody();
-    	} catch (URISyntaxException e) {
-        	throw new RuntimeException("Unexpected exception", e);
-    	}
-	}
-
-	@Override
-	public Todo delete(@PathVariable String id) {
-    	try {
-        	return restTemplate.exchange(new RequestEntity<>(null, null, HttpMethod.DELETE, new URI(baseUrl + "/" + id)), Todo.class).getBody();
-    	} catch (URISyntaxException e) {
-        	throw new RuntimeException("Unexpected exception", e);
-    	}
-	}
-
-	@Override
-	public Todo get(@PathVariable String id) {
-    	return restTemplate.getForObject(baseUrl + "/" + id, Todo.class);
-	}
-
-	@Override
-	public Todo[] list() {
-    	return restTemplate.getForObject(baseUrl, Todo[].class);
-	}
-
-}
 ```
