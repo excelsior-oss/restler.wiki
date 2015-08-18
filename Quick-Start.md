@@ -1,16 +1,16 @@
 # Restler Quick Start
 ## What is it?
-*Restler* is a library that automatically generates proxies to access Spring beans annotated with *Spring MVC* annotations such as `@Controller` and `@RestController` over HTTP. *Restler* helps you avoid boilerplate code in your clients based on *Spring MVC* REST services.
+*Restler* is a library that automatically generates proxies to access Spring beans annotated with *Spring MVC* annotations such as `@Controller` and `@RestController` over HTTP. *Restler* helps you avoid boilerplate code in your clients for *Spring MVC*-based REST services.
 
 Please follow the steps below to integrate *Restler* into your project:
  * Make sure that the client has access to the classes and/or interfaces annotated with *Spring MVC* annotations including all their parameters and exceptions;
- * Add *Restler* to your project dependencies;
+ * Add *Restler* to your client project dependencies;
  * Create an instance of class `org.restler.Service`.
 
 Once this is done, you will be able to create objects that implement interfaces of your controllers by executing the respective HTTP requests.
 
 ## Adding controller classes to client's CLASSPATH
-One of our primary targets was to develop *Restler* as transparent as possible, and  minimize the requirements imposed on your code. However, there is one requirement that cannot be avoided: controller classes you would like to access over HTTP should be available to the clients. 
+One of our primary target is to develop *Restler* as transparent as possible, and  minimize the requirements imposed on your code. However, there is one requirement that cannot be avoided: controller classes you would like to access over HTTP should be available to the clients. 
 
 Why is that necessary?
  * Firstly, *Restler* needs some type (class or interface) to generate an implementation and provide it to you;
