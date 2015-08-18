@@ -372,7 +372,7 @@ Then we need to start the server:
 ./gradlew :server:run
 ```
 
-Running the client is a little bit more complicated, because when *Gradle* starts an application, there is no console present, and we should run it manually. But thanks to the *application* plugin we only need to unzip the created archive and run a script:
+Running the client is a little bit more complicated, because when *Gradle* starts an application, there is no console present, and we have to run it manually. But thanks to the *application* plugin we only need to unzip the created archive and run a script:
 ```bash
 unzip client/build/distributions/client-0.1.0-SNAPSHOT.zip
 client-0.1.0-SNAPSHOT/bin/client
