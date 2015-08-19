@@ -5,7 +5,7 @@ Restler is library to generate proxy classes for annotated Spring MVC controller
 Please, follow:
 * [The Quick Start page](https://github.com/excelsior-oss/restler/wiki/Quick-Start-(Stub)) to get things done.
 * [The Restler-Todo page](https://github.com/excelsior-oss/restler-todo) to see how Gradle-based application may use Restler.
-* [The Tutorial page](https://github.com/excelsior-oss/restler/wiki/Туториал) to get picture of how to use Restler.
+* [The Tutorial page](https://github.com/excelsior-oss/restler/wiki/Tutorial) to get picture of how to use Restler.
 * [The Custom Authorization page](https://github.com/excelsior-oss/restler/wiki/Custom-Authorization-Strategy-(Stub)) to get get picture of how to extend Restler with custom authorization strategy.
 * [The Custom Authentication page](https://github.com/excelsior-oss/restler/wiki/Custom-Authentication-Strategy-(Stub)) to get get picture of how to extend Restler with custom authentication strategy.
 * [The Custom Error Mapping page](https://github.com/excelsior-oss/restler/wiki/Custom-Errors-Mapping-Strategy-(Stub)) to get get picture of how to extend Restler with custom error mapping strategy.
