@@ -37,46 +37,41 @@ The API consists of two classes: `Todo` and `Todos`. `Todo` is a simple DTO that
 ```java
 public class Todo implements Serializable {
 
-	public final String id;
-	public final String name;
-	public final String description;
-	public final boolean done;
+    public final String id;
+    public final String name;
+    public final String description;
+    public final boolean done;
 
-	@JsonCreator
-	public Todo(@JsonProperty("id") String id,
-            	@JsonProperty("name") String name,
-            	@JsonProperty("description") String description,
-            	@JsonProperty("done") boolean done) {
-    	this.id = id;
-    	this.name = name;
-    	this.description = description;
-    	this.done = done;
-	}
+    @JsonCreator
+    public Todo(String id, String name, String description, boolean done) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.done = done;
+    }
 
-	public Todo(String name, String description, boolean done) {
-    	this(null, name, description, done);
-	}
+    public Todo(String name, String description, boolean done) {
+        this(null, name, description, done);
+    }
 
-	public Todo withId(String id) {
-    	return new Todo(id, name, description, done);
-	}
+    public Todo withId(String id) {
+        return new Todo(id, name, description, done);
+    }
 
-	@Override
-	public String toString() {
-    	return "Todo{" +
-            	"id='" + id + '\'' +
-            	", name='" + name + '\'' +
-            	", description='" + description + '\'' +
-            	", done=" + done +
-            	'}';
-	}
+    @Override
+    public String toString() {
+        return "Todo{" +
+                "id='" + id + '\'' +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", done=" + done +
+                '}';
+    }
 
 }
 ```
 
 The `Todo` class doesn't stand out in any way, except that it is immutable, and getters are dropped out in favor of public fields, because any logic requiring a getter may be placed in the constructor.
-
-**Note:** Constructor parameter names duplication in annotations may be avoided with the help of the *Jackson Paranamer* module, but it is [not supported yet](https://github.com/excelsior-oss/restler/issues/36)
 
 ```java
 @RestController("todo")
@@ -125,18 +120,26 @@ dependencies {
 ### Code
 The server will be based on *Spring Boot*, so it can be defined in just two classes:
 ```java
-@SpringBootApplication
+@EnableAutoConfiguration
 @Configuration
 @EnableWebMvc
-public class Starter {
+public class Starter extends WebMvcConfigurerAdapter {
 
-	@Bean Todos todos() {
-    	return new TodosController();
-	}
+    @Override public void extendMessageConverters(List<HttpMessageConverter<?>> converters) {
+        ParanamerModule module = new ParanamerModule();
+        converters.stream().
+                filter(c -> c instanceof MappingJackson2HttpMessageConverter).
+                forEach(c -> ((MappingJackson2HttpMessageConverter) c).getObjectMapper().registerModule(module));
+    }
 
-	public static void main(String[] args) {
-    	SpringApplication.run(Starter.class, args);
-	}
+
+    @Bean Todos todos() {
+        return new TodosController();
+    }
+
+    public static void main(String[] args) {
+        SpringApplication.run(Starter.class, args);
+    }
 
 }
 ```
@@ -180,14 +183,14 @@ The `Starter` class is the configuration and the server entry point at the same 
 ### Build
 The required dependencies are specified in the server build file, and the *application* plugin is applied, so that the server can be packaged and run as an application.
 ```gradle
-
 apply plugin: 'application'
 
 mainClassName = 'org.restler.todo.Starter'
 
 dependencies {
-	compile project(':api'),
-        	'org.springframework.boot:spring-boot-starter-web:1.2.5.RELEASE'
+    compile project(':api'),
+            'org.springframework.boot:spring-boot-starter-web:1.2.5.RELEASE',
+            'com.fasterxml.jackson.module:jackson-module-paranamer:2.6.1'
 }
 ```
 
@@ -283,6 +286,7 @@ public class TodoClient {
 
 	private void run() throws IOException {
     	ServiceBuilder builder = new ServiceBuilder("http://localhost:8080");
+        builder.addJacksonModule(new ParanamerModule());
     	Service todosService = builder.build();
     	todos = todosService.produceClient(Todos.class);
 
@@ -364,7 +368,8 @@ mainClassName = 'org.restler.todo.client.TodoClient'
 
 dependencies {
 	compile 'org.restler:restler-core:0.2.0',
-        	project(':api')
+                'com.fasterxml.jackson.module:jackson-module-paranamer:2.6.1',
+                 project(':api')
 }
 ```
 
