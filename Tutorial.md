@@ -222,8 +222,9 @@ public class ManualTodosImpl implements Todos {
     @Override
     public Todo update(String id, @RequestBody Todo todo) {
         try {
-            return restTemplate.exchange(new RequestEntity<>(todo, null, HttpMethod.PUT, 
-                                                             new URI(baseUrl + "/" + id)), Todo.class).getBody();
+            return restTemplate.exchange(
+                      new RequestEntity<>(todo, null, HttpMethod.PUT, 
+                                          new URI(baseUrl + "/" + id)), Todo.class).getBody();
         } catch (URISyntaxException e) {
             throw new RuntimeException("Unexpected exception", e);
         }
@@ -232,8 +233,9 @@ public class ManualTodosImpl implements Todos {
     @Override
     public Todo delete(@PathVariable String id) {
         try {
-            return restTemplate.exchange(new RequestEntity<>(null, null, HttpMethod.DELETE, 
-                                                             new URI(baseUrl + "/" + id)), Todo.class).getBody();
+            return restTemplate.exchange(
+                       new RequestEntity<>(null, null, HttpMethod.DELETE, 
+                                           new URI(baseUrl + "/" + id)), Todo.class).getBody();
         } catch (URISyntaxException e) {
             throw new RuntimeException("Unexpected exception", e);
         }
