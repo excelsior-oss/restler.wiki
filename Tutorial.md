@@ -278,9 +278,10 @@ public class TodoClient {
 	}
 
 	private void run() throws IOException {
-        // THIS 4 LINES ARE EQUIVALENT TO CLASS FROM PREVIOUS SECTION
-    	ServiceBuilder builder = new ServiceBuilder("http://localhost:8080");
-        builder.addJacksonModule(new ParanamerModule());
+        // THIS 5 LINES ARE EQUIVALENT TO CLASS FROM PREVIOUS SECTION
+        SpringMvcSupport springMvcSupport = new SpringMvcSupport();
+        builder.addJacksonModule(new ParanamerModule());		+        springMvcSupport.addJacksonModule(new ParanamerModule());
+        Restler builder = new Restler("http://localhost:8080", springMvcSupport);
     	Service todosService = builder.build();
     	todos = todosService.produceClient(Todos.class);
 
