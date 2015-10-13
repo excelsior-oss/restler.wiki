@@ -43,11 +43,11 @@ In case of *Java* development it is better to describe a service using interface
 Here goes the code that solves our problem:
 ```kotlin
 1.    fun main(args: Array<String>) {
-2.        val github = ServiceBuilder("https://api.github.com/").
-3.                addJacksonModule(ParanamerModule()).
-4.                build().
-5.                produceClient(javaClass<GitHub>())
-6.       
+2.        val springMvcSupport = SpringMvcSupport().
+3.            addJacksonModule(ParanamerModule())
+4.        val github = Restler("https://api.github.com/", springMvcSupport).
+5.            build().
+6.            produceClient(GitHub::class.java)       
 7.        val userName = if (args.size() > 0) args[0] else "aleksey-zhidkov"
 8.        val userRepos = github.userRepos(userName)
 9.    
