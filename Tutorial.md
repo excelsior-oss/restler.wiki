@@ -1,6 +1,8 @@
 # Restler ToDo
 In this tutorial, we will create a simple RESTful Web serivce for todo list management, and a [*Restler*](http://restler.org)-based console client for that service.
 
+See full source code [here](https://github.com/excelsior-oss/restler-todo)
+
 ## Architecture
 The project consists of 3 parts: API, server and client. The server will implement the API, and the client will depend on it.
 
@@ -362,7 +364,7 @@ apply plugin: 'application'
 mainClassName = 'org.restler.todo.client.TodoClient'
 
 dependencies {
-	compile 'org.restler:restler-core:0.2.0',
+	compile 'org.restler:restler-spring-mvc:0.4.0',
                 'com.fasterxml.jackson.module:jackson-module-paranamer:2.6.1',
                  project(':api')
 }
