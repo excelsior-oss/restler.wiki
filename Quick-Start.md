@@ -24,7 +24,7 @@ As the dependency between client and server implementations is an example of poo
 ## org.restler.Service class instantiation
 The best way to create an instance of the `Service` class is by using the `ServiceBuilder` class. In the simplest case, the builder is configured with just the server URL:
 ```java
-  Service service = new ServiceBuilder("http://localhost:8080").build(); // create service
+  Service service = new Restler("http://localhost:8080", new SpringMvcSupport()).build(); // create service
   UserController userControllerProxy = service.produceClient(UserController.class); // create remote REST controller proxy
   userControllerProxy.login(login, pass); // execute a REST request
 ```
