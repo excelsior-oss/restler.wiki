@@ -65,7 +65,7 @@ Here goes the code that solves our problem:
 ```
 Let's consider the code piece by piece.
 
-Lines 2-5: we create service builder, add *Jackson Paranamer* module (required to avoid duplication of UserRepos's constructor parameter names in `@JsonParameter` annotations), build service and create the client on the base of `GitHub` class.
+Lines 2-6: we create service builder, add *Jackson Paranamer* module (required to avoid duplication of UserRepos's constructor parameter names in `@JsonParameter` annotations), build service and create the client on the base of `GitHub` class.
 
 Lines 7-8: we check whether *GitHub* user name was specified and if not, we use `"aleksey-zhidkov`" as default user. Then we retrieve given user *GitHub* repository list.
 
