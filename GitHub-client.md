@@ -1,5 +1,5 @@
 # GitHub client using Restler
-In practice, it is not important for *Restler* what technology is actually used on server side, it's more important that endpoints could be described in terms (currently only) of *Spring MVC Controller*, and data structures in terms of *Java/Kotlin/Scala/Groovy/Ceylon* classes.
+In practice, it is not important for *Restler* what technology is actually used on server side, it's more important that endpoints could be described in terms (currently only) of *Spring MVC Controller*, and data structures in terms of *Java/Kotlin/Scala/Groovy* classes.
 
 In this tutorial we are going to create a simple application in *Kotlin* that prints the programming languages used in not forked repositories of a given *GitHub* user.
 
