@@ -19,7 +19,7 @@ Why is that necessary?
 As the dependency between client and server implementations is an example of poor design, *Restler* supports inversion of that dependency. Please visit [TODO: dedicated article](http://todo.com) to find out more information on the subject.
 
 ## Adding Restler to project dependencies
-*Restler* releases are published on *Maven Central*. In order to add *Restler* into dependencies, please copy the snippet corresponding to your build system from the [*Restler* page](https://maven-badges.herokuapp.com/maven-central/org.restler/restler-core) at Maven Central.
+*Restler* releases are published on *Maven Central*. In order to add *Restler* into dependencies, please copy the snippet corresponding to your build system from the [*Restler* page](https://maven-badges.herokuapp.com/maven-central/org.restler/restler-spring-mvc) at Maven Central.
 
 ## org.restler.Service class instantiation
 The best way to create an instance of the `Service` class is by using the `ServiceBuilder` class. In the simplest case, the builder is configured with just the server URL:
