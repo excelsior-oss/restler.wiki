@@ -22,7 +22,7 @@ As the dependency between client and server implementations is an example of poo
 *Restler* releases are published on *Maven Central*. In order to add *Restler* into dependencies, please copy the snippet corresponding to your build system from the [*Restler* page](https://maven-badges.herokuapp.com/maven-central/org.restler/restler-spring-mvc) at Maven Central.
 
 ## org.restler.Service class instantiation
-The best way to create an instance of the `Service` class is by using the `ServiceBuilder` class. In the simplest case, the builder is configured with just the server URL:
+The best way to create an instance of the `Service` class is by using the `Restler` class. In the simplest case, the builder is configured with just the server URL and support of Spring MVC:
 ```java
   Service service = new Restler("http://localhost:8080", new SpringMvcSupport()).build(); // create service
   UserController userControllerProxy = service.produceClient(UserController.class); // create remote REST controller proxy
